@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CBD Léla · Maquette</title>
+<meta name="claude:search" content="Maquette de site vitrine 3D interactif pour CBD Léla, marque de CBD inspirée de La Réunion. Une feuille de chanvre faite de particules tourne au centre, entourée de feuilles 3D qui orbitent. En défilant, les particules se transforment entre les sections. Présente une île, huit références produits et une section contact. Style sombre et lumineux, animations au scroll.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan : fond volcanique presque noir, accents citron vert, lagon et soleil.
+   Mise en page : canvas 3D fixe en arrière-plan, contenu défilant par-dessus. */
+:root{
+  --bg:#070a08;
+  --ink:#eef3e4;
+  --muted:#a4b3a2;
+  --lime:#c8e04a;
+  --teal:#2fb8a6;
+  --sun:#f2a541;
+  --line:rgba(238,243,228,.14);
+  --display:'Unbounded',system-ui,sans-serif;
+  --body:'Manrope',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);overflow-x:hidden}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main{position:relative;z-index:1}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--teal),var(--lime),var(--sun));z-index:5}
+nav{position:fixed;top:0;left:0;right:0;z-index:4;display:flex;justify-content:space-between;align-items:center;padding:18px 24px;backdrop-filter:blur(6px);background:rgba(7,10,8,.35)}
+nav .logo{font-family:var(--display);font-size:15px;letter-spacing:.04em}
+nav .logo span{color:var(--lime)}
+nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:14px;color:var(--muted)}
+nav a{color:inherit;text-decoration:none}
+nav a:hover{color:var(--ink)}
+section{min-height:100vh;padding:120px 24px 96px;max-width:1180px;margin:0 auto;display:flex;flex-direction:column;justify-content:center}
+.eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--lime);margin:0 0 18px}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance}
+h1{font-size:clamp(56px,11vw,150px);letter-spacing:-.02em}
+h2{font-size:clamp(32px,5vw,64px);letter-spacing:-.01em;max-width:14ch}
+.lead{font-size:clamp(17px,1.6vw,21px);line-height:1.6;color:var(--muted);max-width:52ch;margin:24px 0 0}
+.hero{justify-content:flex-end;padding-bottom:120px}
+.hero .meta{display:flex;gap:28px;margin-top:40px;font-size:14px;color:var(--muted)}
+.hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+.island{align-items:flex-start;justify-content:center;max-width:1180px}
+.island .panel{max-width:440px;margin-left:auto;margin-right:0}
+.island .panel p{color:var(--muted);line-height:1.7;margin:0 0 16px}
+.island .tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.tag{border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;background:rgba(7,10,8,.4)}
+.products h2{margin-bottom:48px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;perspective:900px}
+.card{position:relative;border:1px solid var(--line);border-radius:18px;background:rgba(10,16,12,.72);padding:14px;transform-style:preserve-3d;transition:transform .25s ease,border-color .25s ease;--rx:0deg;--ry:0deg;transform:rotateX(var(--rx)) rotateY(var(--ry));min-width:0}
+.card:hover{border-color:rgba(200,224,74,.6)}
+.ph{aspect-ratio:4/5;border-radius:12px;display:flex;align-items:flex-end;padding:14px;font-size:12px;color:var(--muted);background:
+  radial-gradient(circle at 30% 25%,rgba(200,224,74,.28),transparent 55%),
+  radial-gradient(circle at 75% 80%,rgba(47,184,166,.24),transparent 60%),
+  #0d1510;border:1px dashed rgba(238,243,228,.18)}
+.card h3{font-family:var(--display);font-size:15px;margin:16px 4px 6px}
+.card p{font-size:14px;color:var(--muted);margin:0 4px 14px;line-height:1.5}
+.btn{display:inline-block;margin:0 4px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);font:600 13px var(--body);color:var(--muted);background:transparent;cursor:default}
+.btn.primary{background:var(--lime);color:#0b1007;border-color:transparent}
+.contact{align-items:flex-start}
+.contact .box{margin-top:36px;border:1px solid var(--line);border-radius:22px;padding:28px;background:rgba(7,10,8,.6);max-width:520px;width:100%}
+.contact .box p{margin:0 0 10px;color:var(--muted);line-height:1.6}
+footer{padding:48px 24px 64px;max-width:1180px;margin:0 auto;font-size:13px;color:var(--muted);border-top:1px solid var(--line);position:relative;z-index:1;background:rgba(7,10,8,.7)}
+footer small{display:block;margin-top:10px;opacity:.8}
+@media (max-width:900px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  nav ul{display:none}
+  .island .panel{margin-left:0}
+}
+@media (max-width:480px){
+  section{padding:110px 18px 72px}
+  .grid{gap:12px}
+  .hero{justify-content:flex-end}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .card{transition:none}
+}
+</style>
+</head>
+<body>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="progress" id="progress"></div>
+
+<nav>
+  <div class="logo">CBD <span>Léla</span></div>
+  <ul>
+    <li><a href="#ile">L'île</a></li>
+    <li><a href="#references">Références</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main>
+  <section class="hero" data-mode="sphere">
+    <p class="eyebrow">Maquette · La Réunion</p>
+    <h1>CBD<br>Léla</h1>
+    <p class="lead">Le CBD inspiré de La Réunion, à découvrir feuille après feuille.</p>
+    <div class="meta"><span>Fleurs de CBD</span><span>Made in Réunion</span></div>
+    <div class="hint">Défilez ↓</div>
+  </section>
+
+  <section class="island" id="ile" data-mode="island">
+    <div class="panel">
+      <p class="eyebrow">Né à La Réunion</p>
+      <h2>Une marque ancrée sur l'île</h2>
+      <p>Le volcan, le soleil et le lagon servent de point de départ à chaque produit. Les couleurs et les formes viennent de ce qu'on voit chaque jour sur l'île.</p>
+      <p>Présentation de la gamme ci-dessous. Les textes définitifs seront ajoutés avec les photos.</p>
+      <div class="tags">
+        <span class="tag">Artisanal</span>
+        <span class="tag">Made in Réunion</span>
+        <span class="tag">Qualité suivie</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="products" id="references" data-mode="ring">
+    <p class="eyebrow">Huit références</p>
+    <h2>La gamme</h2>
+    <div class="grid">
+      <article class="card" data-tilt>
+        <div class="ph">Photo 01 · à venir</div>
+        <h3>Référence 01</h3>
+        <p>Nom et description à compléter.</p>
+        <button class="btn" type="button" aria-disabled="true">Bientôt</button>
+      </article>
+      <article class="card" data-tilt>
+        <div class="ph">Photo 02 · à venir</div>
+        <h3>Référence 02</h3>
+        <p>Nom et description à compléter.</p>
+        <button class="btn" type="button" aria-disabled="true">Bientôt</button>
+      </article>
+      <article class="card" data-tilt>
+        <div class="ph">Photo 03 · à venir</div>
+        <h3>Référence 03</h3>
+        <p>Nom et description à compléter.</p>
+        <button class="btn" type="button" aria-disabled="true">Bientôt</button>
+      </article>
+      <article class="card" data-tilt>
+        <div class="ph">Photo 04 · à venir</div>
+        <h3>Référence 04</h3>
+        <p>Nom et description à compléter.</p>
+        <button class="btn" type="button" aria-disabled="true">Bientôt</button>
+      </article>
+      <article class="card" data-tilt>
+        <div class="ph">Photo 05 · à venir</div>
+        <h3>Référence 05</h3>
+        <p>Nom et description à compléter.</p>
+        <button class="btn" type="button" aria-disabled="true">Bientôt</button>
+      </article>
+      <article class="card" data-tilt>
+        <div class="ph">Photo 06 · à venir</div>
+        <h3>Référence 06</h3>
+        <p>Nom et description à compléter.</p>
+        <button class="btn" type="button" aria-disabled="true">Bientôt</button>
+      </article>
+      <article class="card" data-tilt>
+        <div class="ph">Photo 07 · à venir</div>
+        <h3>Référence 07</h3>
+        <p>Nom et description à compléter.</p>
+        <button class="btn" type="button" aria-disabled="true">Bientôt</button>
+      </article>
+      <article class="card" data-tilt>
+        <div class="ph">Photo 08 · à venir</div>
+        <h3>Référence 08</h3>
+        <p>Nom et description à compléter.</p>
+        <button class="btn" type="button" aria-disabled="true">Bientôt</button>
+      </article>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" data-mode="sphere">
+    <p class="eyebrow">Contact</p>
+    <h2>Une question ? Écrivez-nous</h2>
+    <div class="box">
+      <p>Coordonnées et adresse à compléter.</p>
+      <p>Les paiements en ligne ne sont pas connectés dans cette maquette.</p>
+      <button class="btn primary" type="button" aria-disabled="true">Commander · bientôt</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  CBD Léla · Maquette de présentation
+  <small>Mentions légales, CGV et informations produits (taux de THC, provenance) à compléter avant mise en ligne.</small>
+</footer>
+
+<script type="importmap">{"imports":{"three":"./js/three.module.min.js"}}</script>
