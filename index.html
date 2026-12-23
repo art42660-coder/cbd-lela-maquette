@@ -37,6 +37,9 @@ section{min-height:100vh;padding:120px 24px 96px;max-width:1180px;margin:0 auto;
 .eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--lime);margin:0 0 18px}
 h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance}
 h1{font-size:clamp(56px,11vw,150px);letter-spacing:-.02em}
+.title-row{display:flex;align-items:flex-start;gap:16px}
+.flag-emoji{align-self:flex-end;font-size:clamp(28px,3.6vw,50px);line-height:1;margin-bottom:clamp(14px,2.4vw,30px);transform-origin:left center;display:inline-block;animation:flutter 2.4s ease-in-out infinite}
+@keyframes flutter{0%,100%{transform:skewY(0deg) scaleX(1)}50%{transform:skewY(-7deg) scaleX(.9)}}
 h2{font-size:clamp(32px,5vw,64px);letter-spacing:-.01em;max-width:14ch}
 .lead{font-size:clamp(17px,1.6vw,21px);line-height:1.6;color:var(--muted);max-width:52ch;margin:24px 0 0}
 .hero{justify-content:flex-end;padding-bottom:120px}
@@ -56,6 +59,8 @@ h2{font-size:clamp(32px,5vw,64px);letter-spacing:-.01em;max-width:14ch}
   radial-gradient(circle at 75% 80%,rgba(47,184,166,.24),transparent 60%),
   #0d1510;border:1px dashed rgba(238,243,228,.18)}
 .bag{display:block;width:100%;aspect-ratio:4/5;border-radius:12px;background:#0d1510}
+.split span{display:inline-block;opacity:0;transform:translateY(.35em);animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i) * 70ms + 150ms)}
+@keyframes rise{to{opacity:1;transform:none}}
 .card h3{font-family:var(--display);font-size:15px;margin:16px 4px 6px}
 .card p{font-size:14px;color:var(--muted);margin:0 4px 14px;line-height:1.5}
 .btn{display:inline-block;margin:0 4px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);font:600 13px var(--body);color:var(--muted);background:transparent;cursor:default}
@@ -69,6 +74,13 @@ a.btn{cursor:pointer;text-decoration:none}
 .contact .box p{margin:0 0 10px;color:var(--muted);line-height:1.6}
 footer{padding:48px 24px 64px;max-width:1180px;margin:0 auto;font-size:13px;color:var(--muted);border-top:1px solid var(--line);position:relative;z-index:1;background:rgba(7,10,8,.7)}
 footer small{display:block;margin-top:10px;opacity:.8}
+.steps{align-items:flex-start}
+.timeline{position:relative;margin-top:40px;padding-left:28px}
+.timeline .line{position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(var(--lime),var(--teal));transform-origin:top;transform:scaleY(var(--p,0))}
+.timeline ol{list-style:none;margin:0;padding:0;display:grid;gap:26px}
+.timeline li{display:flex;gap:18px;align-items:baseline}
+.timeline b{font-family:var(--display);color:var(--lime);font-size:14px}
+.timeline span{font-size:18px;color:var(--ink)}
 @media (max-width:900px){
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   nav ul{display:none}
@@ -82,6 +94,7 @@ footer small{display:block;margin-top:10px;opacity:.8}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .card{transition:none}
+  .split span{animation:none;opacity:1;transform:none}
 }
 </style>
 </head>
@@ -103,7 +116,7 @@ footer small{display:block;margin-top:10px;opacity:.8}
 <main>
   <section class="hero" data-mode="sphere">
     <p class="eyebrow">Maquette · CBD importé de France</p>
-    <h1>CBD<br>Léla</h1>
+    <div class="title-row"><h1>CBD<br>Léla</h1><span class="flag-emoji" role="img" aria-label="Drapeau de La Réunion" title="La Réunion">🇷🇪</span></div>
     <p class="lead">Le CBD français choisi pour sa qualité. Soigneusement contrôlé, mis en sachet à La Réunion.</p>
     <div class="meta"><span>Fleurs de CBD</span><span>Origine France</span></div>
     <div class="hint">Défilez ↓</div>
@@ -120,6 +133,19 @@ footer small{display:block;margin-top:10px;opacity:.8}
         <span class="tag">Sélection exigeante</span>
         <span class="tag">Mis en sachet à La Réunion</span>
       </div>
+    </div>
+  </section>
+
+  <section class="steps" id="process" data-mode="island">
+    <p class="eyebrow">Notre process</p>
+    <h2>De la sélection au sachet</h2>
+    <div class="timeline"><span class="line"></span>
+      <ol>
+        <li><b>01</b><span>Sélection des lots importés de France</span></li>
+        <li><b>02</b><span>Contrôle soigné de chaque lot</span></li>
+        <li><b>03</b><span>Mise en sachet à La Réunion</span></li>
+        <li><b>04</b><span>Expédition à votre commande</span></li>
+      </ol>
     </div>
   </section>
 
@@ -231,6 +257,41 @@ scene.add(new THREE.AmbientLight(0xffffff, 0.9));
 const key = new THREE.DirectionalLight(0xfff3d6, 1.4);
 key.position.set(2, 3, 4);
 scene.add(key);
+// Lumière dorée qui balaie le bourgeon au défilement
+const gold = new THREE.PointLight(0xffd28a, 0, 9, 1.5);
+scene.add(gold);
+
+// Drapeau tricolore de La Réunion qui flotte au début de la page
+const flagCanvas = document.createElement('canvas');
+flagCanvas.width = 512; flagCanvas.height = 340;
+{
+  const g = flagCanvas.getContext('2d');
+  g.fillStyle = '#0055a4'; g.fillRect(0, 0, 171, 340);
+  g.fillStyle = '#ffffff'; g.fillRect(171, 0, 170, 340);
+  g.fillStyle = '#ef4135'; g.fillRect(341, 0, 171, 340);
+}
+const flagTex = new THREE.CanvasTexture(flagCanvas);
+flagTex.colorSpace = THREE.SRGBColorSpace;
+const flagGeo = new THREE.PlaneGeometry(2.4, 1.6, 32, 16);
+const flagBase = Float32Array.from(flagGeo.attributes.position.array);
+const flagMat = new THREE.MeshBasicMaterial({ map: flagTex, side: THREE.DoubleSide, transparent: true });
+const flagMesh = new THREE.Mesh(flagGeo, flagMat);
+flagMesh.position.set(1.6, 2.9, -3);
+flagMesh.visible = false;
+scene.add(flagMesh);
+const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.0, 8), new THREE.MeshStandardMaterial({ color: 0xcfcfcf, metalness: 0.6, roughness: 0.3, transparent: true }));
+pole.position.set(0.4, 2.0, -3);
+pole.visible = false;
+scene.add(pole);
+
+// Sachet qui remplace le bourgeon dans la section qualité
+const sachetTex = new THREE.TextureLoader().load('./img/bags/bag_01.png');
+sachetTex.colorSpace = THREE.SRGBColorSpace;
+const sachetMat = new THREE.MeshStandardMaterial({ map: sachetTex, transparent: true, alphaTest: 0.05, side: THREE.DoubleSide, roughness: 0.35, metalness: 0.2, opacity: 0 });
+const sachetGroup = new THREE.Group();
+sachetGroup.add(new THREE.Mesh(new THREE.PlaneGeometry(2.2 * 272 / 347, 2.2), sachetMat));
+sachetGroup.visible = false;
+scene.add(sachetGroup);
 
 /* ---------- Textures : les photos détourées ---------- */
 const loader = new THREE.TextureLoader();
@@ -265,7 +326,7 @@ const head = new THREE.Group();
 scene.add(head);
 
 // Modèle 3D généré à partir de la photo (remplace le bourgeon de secours une fois chargé)
-new GLTFLoader().load('./models/bud.glb', gltf => {
+const onModelLoaded = gltf => {
   const model = gltf.scene;
   const box = new THREE.Box3().setFromObject(model);
   const size = box.getSize(new THREE.Vector3());
@@ -277,6 +338,10 @@ new GLTFLoader().load('./models/bud.glb', gltf => {
   wrap.add(model);
   head.remove(budMesh);
   head.add(wrap);
+};
+// Modèle léger en priorité ; repli sur l'ancien modèle s'il est absent du dépôt
+new GLTFLoader().load('./models/bud-light.glb', onModelLoaded, undefined, () => {
+  new GLTFLoader().load('./models/bud.glb', onModelLoaded);
 });
 
 /* ---------- Des centaines de petites feuilles qui tournent ---------- */
@@ -317,13 +382,13 @@ for (let i = 0; i < L; i++) {
 /* ---------- Modes selon la section visible ---------- */
 const sections = [...document.querySelectorAll('[data-mode]')];
 const modes = {
-  sphere: { x: 2.4,  scale: 1.25, leaves: 1 },
+  sphere: { x: 2.4,  scale: 1.25, leaves: 1, spread: 1 },
   island: { x: -2.2, scale: 0.7, leaves: 0.3 },
-  ring:   { x: 0,    scale: 0.0001, leaves: 0 }
+  ring:   { x: 2.4,  scale: 0.55, leaves: 1, spread: 1.6 }
 };
 let mode = 'sphere';
 let target = modes.sphere;
-let curX = target.x, curScale = target.scale, curLeaves = target.leaves;
+let curX = target.x, curScale = target.scale, curLeaves = target.leaves, curSpread = 1, curEnd = 0;
 
 function currentMode() {
   const mid = innerHeight * 0.5;
@@ -331,7 +396,8 @@ function currentMode() {
     const r = s.getBoundingClientRect();
     if (r.top <= mid && r.bottom > mid) return s.dataset.mode;
   }
-  return mode;
+  // En bas de page (après la dernière section), on garde le bourgeon à droite
+  return (window.scrollY + innerHeight >= document.documentElement.scrollHeight - 4) ? 'sphere' : mode;
 }
 
 const mouse = { x: 0, y: 0 };
@@ -359,27 +425,61 @@ const smooth = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a
 
 /* ---------- Boucle d'animation ---------- */
 const clock = new THREE.Clock();
+let trans = 0;   // 0 : bourgeon, 1 : sachet
+const flagPos = flagGeo.attributes.position;
+const smoothstep = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 function frame() {
   const t = clock.getElapsedTime();
   const scrollY = window.scrollY;
   const max = document.documentElement.scrollHeight - innerHeight;
   progressBar.style.width = (max > 0 ? (scrollY / max) * 100 : 0) + '%';
+  // Ligne du process qui se dessine au défilement
+  const stepsEl = document.getElementById('process');
+  if (stepsEl) {
+    const sr = stepsEl.getBoundingClientRect();
+    const sp = Math.min(1, Math.max(0, (innerHeight * 0.8 - sr.top) / sr.height));
+    stepsEl.querySelector('.line')?.style.setProperty('--p', sp.toFixed(3));
+  }
 
   mode = currentMode();
   target = modes[mode] || modes.sphere;
   curX += (target.x - curX) * 0.05;
   curScale += (target.scale - curScale) * 0.05;
   curLeaves += (target.leaves - curLeaves) * 0.05;
+  curSpread += ((target.spread || 1) - curSpread) * 0.04;
 
   // Le bourgeon
-  const xOffset = innerWidth < 720 ? 0 : curX;
-  head.position.set(xOffset, 0.45 + mouse.y * -0.2 + Math.sin(t * 0.7) * 0.06, 0);
+  // Tout en bas de page : bourgeon au centre, feuilles sur toute la largeur
+  const nearEnd = (scrollY + innerHeight >= document.documentElement.scrollHeight - 300) ? 1 : 0;
+  curEnd += (nearEnd - curEnd) * 0.04;
+  const xOffset = innerWidth < 720 ? 0 : curX * (1 - curEnd);
+  head.position.set(xOffset, (innerWidth < 720 ? 1.9 : 0.45) + mouse.y * -0.2 + Math.sin(t * 0.7) * 0.06, 0);
   head.rotation.y = Math.sin(t * 0.35) * 0.35 + scrollY * 0.002 + mouse.x * 0.25;
   head.rotation.x = 0.08;
-  head.scale.setScalar(Math.max(0.0001, curScale));
+  trans += ((mode === 'island' ? 1 : 0) - trans) * 0.05;
+  head.scale.setScalar(Math.max(0.0001, curScale * (innerWidth < 720 ? 0.6 : 1)));
+  sachetGroup.visible = false;
+  sachetGroup.position.set(xOffset, 0.45 + Math.sin(t * 0.7) * 0.06, 0.2);
+  sachetGroup.rotation.y = Math.sin(t * 0.5) * 0.25 + mouse.x * 0.2;
+  sachetGroup.scale.setScalar(Math.max(0.0001, trans) * 0.85);
+  sachetMat.opacity = trans;
+
+  // Drapeau qui flotte, puis s'efface en descendant
+  const wave = smoothstep(0, innerHeight * 0.6, scrollY);
+  flagMat.opacity = 1 - wave;
+  pole.material.opacity = 1 - wave;
+  flagMesh.visible = false;
+  for (let i = 0; i < flagPos.count; i++) {
+    const x = flagBase[i * 3], y = flagBase[i * 3 + 1];
+    flagPos.setXYZ(i, x, y, Math.sin(x * 2.2 + t * 3.0 + y) * 0.12 * (x + 1.2) / 2.4);
+  }
+  flagPos.needsUpdate = true;
 
   // Les feuilles et la poussière autour
   orbit.position.copy(head.position);
+  orbit.scale.setScalar(curSpread * (1 + curEnd * 0.9));   // les feuilles couvrent toute la largeur en bas de page
+  orbit.position.y -= Math.min(scrollY * 0.0012, 0.9);   // parallaxe : les feuilles glissent moins vite que la page
+  orbit.position.z -= Math.min(scrollY * 0.0006, 0.5);
   orbit.rotation.y = scrollY * 0.0015;
   const vis = Math.max(0.0001, curLeaves);
 
@@ -389,7 +489,8 @@ function frame() {
     // f = 1 : feuille entière ; f = 0 : poussière
     const f = smooth(0, 0.3, life) * (1 - smooth(0.7, 1, life));
     const th = o.phase + t * o.speed;
-    const r = o.radius * (1 + (1 - f) * 0.15);                  // la poussière s'éloigne un peu
+    const burst = Math.min(1, Math.max(0, 1 - curScale));   // 0 : tête entière, 1 : tête disparue
+    const r = o.radius * (1 + (1 - f) * 0.15 + burst * 1.6);   // les feuilles s'éloignent quand la tête disparaît                  // la poussière s'éloigne un peu
     const x = Math.cos(th) * r, y = Math.sin(th * 1.7 + o.tilt) * 0.9 + o.lift, z = Math.sin(th) * r * 0.5;
 
     dummy.position.set(x, y, z);
@@ -408,10 +509,25 @@ function frame() {
   pGeo.attributes.position.needsUpdate = true;
   pGeo.attributes.color.needsUpdate = true;
 
+  const prog = max > 0 ? scrollY / max : 0;
+  gold.position.set(0.5 + prog * 4.5, 1.2, 2.5);
+  gold.intensity = 4 * Math.max(0, 1 - Math.abs(prog - 0.15) * 3) + 0.6 * (1 + Math.sin(t * 0.9)) * 0.5;
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
 frame();
+</script>
+<script>
+// Apparition lettre par lettre du titre
+(() => {
+  const h = document.querySelector('.hero h1');
+  if (!h) return;
+  let i = 0;
+  h.innerHTML = h.innerHTML.split(/<br\s*\/?>/).map(part =>
+    [...part].map(c => `<span style="--i:${i++}">${c === ' ' ? '&nbsp;' : c}</span>`).join('')
+  ).join('<br>');
+  h.classList.add('split');
+})();
 </script>
 <script type="module">
 import * as THREE from 'three';
@@ -450,7 +566,7 @@ function makeBag(tex, aspect) {
   };
   const frontGeo = new THREE.PlaneGeometry(W, H, 24, 32);
   bulge(frontGeo, 1);
-  const front = new THREE.Mesh(frontGeo, new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.5, roughness: 0.45, metalness: 0.1 }));
+  const front = new THREE.Mesh(frontGeo, new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.5, roughness: 0.3, metalness: 0.3 }));
   const backGeo = new THREE.PlaneGeometry(W, H, 24, 32);
   bulge(backGeo, -1);
   const back = new THREE.Mesh(backGeo, new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.7 }));
@@ -468,7 +584,7 @@ document.querySelectorAll('canvas.bag').forEach(canvas => {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const scene = new THREE.Scene();
   scene.add(new THREE.AmbientLight(0xffffff, 1.0));
-  const key = new THREE.DirectionalLight(0xffffff, 1.2);
+  const key = new THREE.DirectionalLight(0xffffff, 1.6);
   key.position.set(2, 3, 4);
   scene.add(key);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
@@ -477,7 +593,7 @@ document.querySelectorAll('canvas.bag').forEach(canvas => {
   const finish = (tex, aspect) => {
     const bag = makeBag(tex, aspect);
     scene.add(bag);
-    views.push({ canvas, renderer, scene, camera, bag, phase: n * 0.7 });
+    views.push({ canvas, renderer, scene, camera, bag, key, phase: n * 0.7 });
   };
   if (REAL[n]) {
     loader.load(REAL[n], t => { t.colorSpace = THREE.SRGBColorSpace; finish(t, t.image.width / t.image.height); });
@@ -502,6 +618,7 @@ function loop() {
     resizeView(v);
     v.bag.rotation.y = Math.sin(t * 0.8 + v.phase) * 0.6;
     v.bag.rotation.x = Math.sin(t * 0.5 + v.phase) * 0.08;
+    v.key.position.set(Math.sin(t * 1.2 + v.phase) * 4, 2, 3);   // le reflet glisse sur le film du sachet
     v.renderer.render(v.scene, v.camera);
   }
   requestAnimationFrame(loop);
