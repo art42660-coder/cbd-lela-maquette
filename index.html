@@ -262,7 +262,6 @@ const budGeo = new THREE.SphereGeometry(1, 96, 96);
 const budMesh = new THREE.Mesh(budGeo, new THREE.MeshStandardMaterial({ map: budTex, roughness: 0.8, metalness: 0 }));
 
 const head = new THREE.Group();
-head.add(budMesh);
 scene.add(head);
 
 // Modèle 3D généré à partir de la photo (remplace le bourgeon de secours une fois chargé)
